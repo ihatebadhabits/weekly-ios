@@ -59,3 +59,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.weekly.poc.widget
         TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  WeeklyPOC:
+    build:
+      targets:
+        WeeklyPOC: all
+    run:
+      config: Debug
+    archive:
+      config: Release
