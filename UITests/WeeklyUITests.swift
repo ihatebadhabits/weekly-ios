@@ -27,12 +27,17 @@ final class WeeklyUITests: XCTestCase {
 
         if app.buttons["История"].waitForExistence(timeout: 3) {
             app.buttons["История"].tap()
+            _ = app.navigationBars["История"].waitForExistence(timeout: 5)
+            Thread.sleep(forTimeInterval: 0.6)
             shot("06-history")
             back()
+            Thread.sleep(forTimeInterval: 0.5)
         }
 
         if app.buttons["Настройки"].waitForExistence(timeout: 3) {
             app.buttons["Настройки"].tap()
+            _ = app.navigationBars["Настройки"].waitForExistence(timeout: 5)
+            Thread.sleep(forTimeInterval: 0.6)
             shot("07-settings")
             back()
         }
