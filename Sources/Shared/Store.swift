@@ -191,4 +191,135 @@ final class Store: ObservableObject {
         data.routines.append(Routine(title: trimmed, days: days, time: time))
         save()
     }
+
+    func updateRoutine(_ routine: Routine) {
+        guard let i = data.routines.firstIndex(where: { $0.id == routine.id }) else { return }
+        data.routines[i] = routine
+        save()
+    }
+
+    func deleteRoutine(id: String) {
+        data.routines.removeAll { $0.id == id }
+        for key in data.done.keys where key.hasPrefix("\(id)|") {
+            data.done.removeValue(forKey: key)
+        }
+        save()
+    }
+
+    @discardableResult
+    func addDefaultRoutines() -> Int {
+        let defs: [(String, [Int])] = [("Почта", [1]), ("Запросы", [3]), ("Почта", [4]), ("МОС", [5])]
+        var added = 0
+        for def in defs {
+            let exists = data.routines.contains { $0.title == def.0 && Set($0.days) == Set(def.1) }
+            if exists { continue }
+            data.routines.append(Routine(title: def.0, days: def.1, time: "09:00"))
+            added += 1
+        }
+        if added > 0 { save() }
+        return added
+    }
+
+    func addWish(title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        data.wishes.append(Wish(title: trimmed))
+        save()
+    }
+
+    func toggleWish(id: String) {
+        guard let i = data.wishes.firstIndex(where: { $0.id == id }) else { return }
+        if data.wishes[i].status == "done" {
+            data.wishes[i].status = "open"
+            data.wishes[i].doneAt = ""
+        } else {
+            data.wishes[i].status = "done"
+            data.wishes[i].doneAt = ISO8601DateFormatter().string(from: Date())
+        }
+        save()
+    }
+
+    func deleteWish(id: String) {
+        data.wishes.removeAll { $0.id == id }
+        save()
+    }
+
+    func addIdea(title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        data.ideas.insert(Idea(title: trimmed), at: 0)
+        save()
+    }
+
+    func togglePin(id: String) {
+        guard let i = data.ideas.firstIndex(where: { $0.id == id }) else { return }
+        data.ideas[i].pinned.toggle()
+        save()
+    }
+
+    func deleteIdea(id: String) {
+        data.ideas.removeAll { $0.id == id }
+        save()
+    }
+
+    func setNotificationSetting(_ key: String, value: Any) {
+        switch key {
+        case "notifications": data.settings.notifications = value as? Bool ?? true
+        case "evening": data.settings.evening = value as? Bool ?? true
+        case "digestTime": data.settings.digestTime = value as? String ?? "08:30"
+        case "taskTime": data.settings.taskTime = value as? String ?? "09:00"
+        case "eveningTime": data.settings.eveningTime = value as? String ?? "20:00"
+        case "horizon": data.settings.horizon = value as? Int ?? 3
+        default: break
+        }
+        save()
+    }
+
+    func resetAll() {
+        var fresh = WeeklyData()
+        fresh.settings.seeded = true
+        data = fresh
+        save()
+    }
+
+    // MARK: - История
+
+    func history(days: Int = 60) -> [HistoryEntry] {
+        var entries: [HistoryEntry] = []
+        let cutoff = WD.dateKey(WD.addDays(Date(), -days))
+
+        for (key, _) in data.done {
+            let parts = key.split(separator: "|")
+            guard parts.count == 2, let routine = data.routines.first(where: { $0.id == String(parts[0]) }) else { continue }
+            let dateKey = String(parts[1])
+            guard dateKey >= cutoff, let date = WD.parseKey(dateKey) else { continue }
+            entries.append(HistoryEntry(date: date, title: routine.title, kind: "Регулярная", done: true))
+        }
+
+        for task in data.tasks {
+            if task.done, let date = ISO8601DateFormatter().date(from: task.doneAt) ?? WD.parseKey(task.due) {
+                guard WD.dateKey(date) >= cutoff else { continue }
+                entries.append(HistoryEntry(date: date, title: task.title, kind: "Задача", done: true))
+            } else if !task.done, !task.due.isEmpty, task.due < WD.dateKey(Date()), let date = WD.parseKey(task.due) {
+                guard task.due >= cutoff else { continue }
+                entries.append(HistoryEntry(date: date, title: task.title, kind: "Задача", done: false))
+            }
+        }
+
+        for wish in data.wishes where wish.status == "done" {
+            guard let date = ISO8601DateFormatter().date(from: wish.doneAt), WD.dateKey(date) >= cutoff else { continue }
+            entries.append(HistoryEntry(date: date, title: wish.title, kind: "Хотелка", done: true))
+        }
+
+        entries.sort { $0.date > $1.date }
+        return entries
+    }
+}
+
+struct HistoryEntry: Identifiable {
+    let id = UUID()
+    let date: Date
+    let title: String
+    let kind: String
+    let done: Bool
 }
