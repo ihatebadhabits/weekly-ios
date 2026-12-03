@@ -41,7 +41,7 @@ enum WeeklyFile {
     }
 }
 
-enum ItemKind {
+enum ItemKind: Equatable {
     case routine
     case task
 }
@@ -77,6 +77,7 @@ final class Store: ObservableObject {
 
     func save() {
         WeeklyFile.save(data)
+        NotificationManager.shared.reschedule(data)
     }
 
     // MARK: - Запросы
