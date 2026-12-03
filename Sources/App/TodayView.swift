@@ -37,7 +37,7 @@ struct TodayView: View {
                     }
                 }
 
-                Section("Сегодня · \(WD.dayTitle(today))") {
+                Section(WD.dayTitle(today)) {
                     if todayItems.isEmpty {
                         Text("Пусто — добавьте задачу кнопкой «+»")
                             .foregroundStyle(.secondary)
