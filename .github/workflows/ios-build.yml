@@ -23,7 +23,7 @@ jobs:
         run: |
           xcodebuild \
             -project WeeklyPOC.xcodeproj \
-            -target WeeklyPOC \
+            -scheme WeeklyPOC \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
