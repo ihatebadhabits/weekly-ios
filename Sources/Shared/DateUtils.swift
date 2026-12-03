@@ -59,4 +59,27 @@ enum WD {
     static func dayTitle(_ d: Date) -> String {
         "\(shortDays[isoDay(d) - 1]), \(cal.component(.day, from: d)) \(months[cal.component(.month, from: d) - 1])"
     }
+
+    /// «ЧЧ:ММ» → Date на указанный день (по умолчанию сегодня).
+    static func date(fromTime s: String, on day: Date = Date()) -> Date {
+        let parts = s.split(separator: ":").compactMap { Int($0) }
+        let hour = parts.count > 0 ? parts[0] : 9
+        let minute = parts.count > 1 ? parts[1] : 0
+        var c = cal.dateComponents([.year, .month, .day], from: day)
+        c.hour = hour
+        c.minute = minute
+        return cal.date(from: c) ?? day
+    }
+
+    static func timeString(_ d: Date) -> String {
+        let c = cal.dateComponents([.hour, .minute], from: d)
+        return String(format: "%02d:%02d", c.hour ?? 9, c.minute ?? 0)
+    }
+
+    static func daysLabel(_ days: [Int]) -> String {
+        let sorted = days.sorted()
+        if sorted.isEmpty { return "дни не выбраны" }
+        if sorted.count == 7 { return "каждый день" }
+        return sorted.map { shortDays[$0 - 1] }.joined(separator: ", ")
+    }
 }
