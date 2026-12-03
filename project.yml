@@ -60,12 +60,29 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.weekly.poc.widget
         TARGETED_DEVICE_FAMILY: "1"
 
+  WeeklyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: WeeklyPOC
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.weekly.poc.uitests
+        TEST_TARGET_NAME: WeeklyPOC
+
 schemes:
   WeeklyPOC:
     build:
       targets:
         WeeklyPOC: all
+        WeeklyUITests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - WeeklyUITests
     archive:
       config: Release
