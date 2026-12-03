@@ -4,20 +4,24 @@ import WidgetKit
 struct WeeklyEntry: TimelineEntry {
     let date: Date
     let count: Int
+    let available: Bool
 }
 
 struct WeeklyProvider: TimelineProvider {
     func placeholder(in context: Context) -> WeeklyEntry {
-        WeeklyEntry(date: Date(), count: 0)
+        WeeklyEntry(date: Date(), count: 0, available: true)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WeeklyEntry) -> Void) {
-        completion(WeeklyEntry(date: Date(), count: SharedStore.completed))
+        completion(currentEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WeeklyEntry>) -> Void) {
-        let entry = WeeklyEntry(date: Date(), count: SharedStore.completed)
-        completion(Timeline(entries: [entry], policy: .never))
+        completion(Timeline(entries: [currentEntry()], policy: .never))
+    }
+
+    private func currentEntry() -> WeeklyEntry {
+        WeeklyEntry(date: Date(), count: SharedStore.completed, available: SharedStore.isAvailable)
     }
 }
 
@@ -29,12 +33,21 @@ struct WeeklyWidgetView: View {
             Text("СЕГОДНЯ")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text("\(entry.count)")
-                .font(.system(size: 36, weight: .bold, design: .rounded))
-                .monospacedDigit()
-            Text("из приложения")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+
+            if entry.available {
+                Text("\(entry.count)")
+                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                Text("из приложения")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("—")
+                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                Text("нет доступа к группе")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.red)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .containerBackground(.fill.tertiary, for: .widget)
