@@ -20,7 +20,11 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.reload()
+                NotificationManager.shared.reschedule(store.data)
             }
+        }
+        .onAppear {
+            NotificationManager.shared.reschedule(store.data)
         }
     }
 }
