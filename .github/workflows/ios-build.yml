@@ -1,0 +1,60 @@
+name: ios-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project WeeklyPOC.xcodeproj \
+            -target WeeklyPOC \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Ad-hoc sign with App Group entitlements
+        run: |
+          APP="build/Build/Products/Release-iphoneos/WeeklyPOC.app"
+          test -d "$APP"
+          codesign --force --sign - --timestamp=none \
+            --entitlements Entitlements/Widget.entitlements \
+            "$APP/PlugIns/WeeklyPOCWidget.appex"
+          codesign --force --sign - --timestamp=none \
+            --entitlements Entitlements/App.entitlements \
+            "$APP"
+          codesign -d --entitlements :- "$APP" || true
+
+      - name: Package IPA
+        run: |
+          rm -rf Payload WeeklyPOC.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/WeeklyPOC.app Payload/
+          zip -qry WeeklyPOC.ipa Payload
+          ls -lh WeeklyPOC.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeeklyPOC-ipa
+          path: WeeklyPOC.ipa
+          if-no-files-found: error
