@@ -64,6 +64,8 @@ final class WeeklyUITests: XCTestCase {
         if button.waitForExistence(timeout: 5) {
             button.tap()
         }
+        // дать SwiftUI перерисовать содержимое вкладки
+        Thread.sleep(forTimeInterval: 1.2)
     }
 
     private func back() {
