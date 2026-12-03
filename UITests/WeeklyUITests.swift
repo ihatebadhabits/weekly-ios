@@ -7,6 +7,7 @@ final class WeeklyUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = true
         app = XCUIApplication()
+        app.launchEnvironment["UITEST"] = "1"
         app.launch()
     }
 
