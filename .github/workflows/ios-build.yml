@@ -56,3 +56,38 @@ jobs:
           name: WeeklyPOC-ipa
           path: WeeklyPOC.ipa
           if-no-files-found: error
+
+      - name: Choose simulator
+        id: sim
+        run: |
+          DEVICE=$(xcrun simctl list devices available | sed -n 's/^ *\(iPhone [0-9][^(]*\) (.*/\1/p' | head -1 | sed 's/ *$//')
+          if [ -z "$DEVICE" ]; then DEVICE="iPhone 16"; fi
+          echo "device=$DEVICE" >> "$GITHUB_OUTPUT"
+          echo "Симулятор: $DEVICE"
+
+      - name: UI tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project WeeklyPOC.xcodeproj \
+            -scheme WeeklyPOC \
+            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.device }}" \
+            -derivedDataPath build-test \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO | tail -60
+
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p Screenshots
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path Screenshots 2>/dev/null || true
+          ls -R Screenshots | head -60 || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: Screenshots
+          if-no-files-found: warn
