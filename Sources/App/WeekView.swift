@@ -5,9 +5,31 @@ struct WeekView: View {
 
     private var monday: Date { WD.startOfWeek(Date()) }
 
+    private var weekDone: Int {
+        store.weekDays().reduce(0) { partial, day in
+            partial + store.dayItems(on: day, includeOverdue: false).filter { $0.done }.count
+        }
+    }
+
+    private var weekTotal: Int {
+        store.weekDays().reduce(0) { partial, day in
+            partial + store.dayItems(on: day, includeOverdue: false).count
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    HStack {
+                        Text(WD.weekLabel(monday))
+                            .font(.headline)
+                        Spacer()
+                        Text("\(weekDone) из \(weekTotal)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 ForEach(store.weekDays(), id: \.self) { day in
                     Section {
                         let items = store.dayItems(on: day, includeOverdue: false)
@@ -32,7 +54,7 @@ struct WeekView: View {
                     }
                 }
             }
-            .navigationTitle("Неделя · " + WD.weekLabel(monday))
+            .navigationTitle("Неделя")
         }
     }
 
