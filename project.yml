@@ -21,7 +21,7 @@ targets:
     info:
       path: Info/App-Info.plist
       properties:
-        CFBundleDisplayName: Weekly POC
+        CFBundleDisplayName: Weekly
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -47,7 +47,7 @@ targets:
     info:
       path: Info/Widget-Info.plist
       properties:
-        CFBundleDisplayName: Weekly POC Widget
+        CFBundleDisplayName: Weekly Widget
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
