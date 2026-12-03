@@ -1,0 +1,61 @@
+name: WeeklyPOC
+options:
+  bundleIdPrefix: com.weekly
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+
+targets:
+  WeeklyPOC:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/App
+      - Sources/Shared
+    info:
+      path: Info/App-Info.plist
+      properties:
+        CFBundleDisplayName: Weekly POC
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    entitlements:
+      path: Entitlements/App.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.weekly.poc
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.weekly.poc
+        TARGETED_DEVICE_FAMILY: "1"
+    dependencies:
+      - target: WeeklyPOCWidget
+        embed: true
+
+  WeeklyPOCWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Sources/Widget
+      - Sources/Shared
+    info:
+      path: Info/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Weekly POC Widget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Entitlements/Widget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.weekly.poc
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.weekly.poc.widget
+        TARGETED_DEVICE_FAMILY: "1"
