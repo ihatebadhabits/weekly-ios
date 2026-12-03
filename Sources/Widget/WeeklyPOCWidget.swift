@@ -1,5 +1,6 @@
 import SwiftUI
 import WidgetKit
+import AppIntents
 
 struct WeekEntry: TimelineEntry {
     let date: Date
@@ -65,9 +66,12 @@ struct WeekWidgetView: View {
                 .monospacedDigit()
 
             ForEach(left.prefix(3)) { item in
-                Text((item.important ? "★ " : "") + item.title)
-                    .font(.caption2)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    toggleButton(item, day: today, size: 10)
+                    Text((item.important ? "★ " : "") + item.title)
+                        .font(.caption2)
+                        .lineLimit(1)
+                }
             }
 
             if left.isEmpty {
@@ -121,10 +125,13 @@ struct WeekWidgetView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(items.prefix(2)) { item in
-                        Text((item.done ? "✓ " : "") + (item.important ? "★ " : "") + item.title)
-                            .font(.system(size: 10))
-                            .lineLimit(1)
-                            .foregroundStyle(item.done ? Color.secondary : Color.primary)
+                        HStack(spacing: 3) {
+                            toggleButton(item, day: day, size: 9)
+                            Text((item.important ? "★ " : "") + item.title)
+                                .font(.system(size: 10))
+                                .lineLimit(1)
+                                .foregroundStyle(item.done ? Color.secondary : Color.primary)
+                        }
                     }
                     if items.count > 2 {
                         Text("+\(items.count - 2)")
@@ -140,6 +147,20 @@ struct WeekWidgetView: View {
         .padding(.horizontal, isToday ? 4 : 0)
         .background(isToday ? Color.accentColor.opacity(0.12) : Color.clear)
         .clipShape(RoundedRectangle(cornerRadius: 5))
+    }
+
+    @ViewBuilder
+    private func toggleButton(_ item: DayItem, day: Date, size: CGFloat) -> some View {
+        Button(intent: ToggleItemIntent(
+            itemID: item.ref,
+            dayKey: WD.dateKey(day),
+            kind: item.kind == .routine ? "routine" : "task"
+        )) {
+            Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: size))
+                .foregroundStyle(item.done ? Color.secondary : Color.accentColor)
+        }
+        .buttonStyle(.plain)
     }
 }
 
