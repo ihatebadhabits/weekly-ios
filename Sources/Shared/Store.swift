@@ -4,7 +4,15 @@ import WidgetKit
 
 /// Файл данных в общем контейнере App Group.
 enum WeeklyFile {
-    static let appGroup = "group.com.weekly.poc"
+    /// Бесплатная подпись (iloader/SideStore) дописывает Team ID к бандлу и группе:
+    /// com.weekly.poc → com.weekly.poc.FR76Z862NR, группа → group.com.weekly.poc.FR76Z862NR.
+    /// Поэтому группу выводим из фактического bundle id, а не хардкодим.
+    static let appGroup: String = {
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.weekly.poc"
+        let base = bundleID.replacingOccurrences(of: ".widget", with: "")
+        return "group." + base
+    }()
+
     static let fileName = "weekly.json"
 
     static var containerURL: URL? {
